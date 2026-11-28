@@ -10,7 +10,26 @@ local function flatten(ts)
   return out
 end
 
-local all_base_rail_pictures = rail_pictures()
+local all_base_rail_pictures = {}
+pcall(function() all_base_rail_pictures = rail_pictures() end)
+if not all_base_rail_pictures or next(all_base_rail_pictures) == nil then
+  all_base_rail_pictures = {
+    straight_rail_horizontal = {
+      stone_path_background = { filename = "__base__/graphics/entity/rail/straight-rail-stone-path-background.png", width = 128, height = 128, hr_version = { filename = "__base__/graphics/entity/rail/hr-straight-rail-stone-path-background.png", width = 256, height = 256 } },
+      stone_path = { filename = "__base__/graphics/entity/rail/straight-rail-stone-path.png", width = 128, height = 128, hr_version = { filename = "__base__/graphics/entity/rail/hr-straight-rail-stone-path.png", width = 256, height = 256 } },
+      ties = { filename = "__base__/graphics/entity/rail/straight-rail-ties.png", width = 128, height = 128, hr_version = { filename = "__base__/graphics/entity/rail/hr-straight-rail-ties.png", width = 256, height = 256 } },
+      backplates = { filename = "__base__/graphics/entity/rail/straight-rail-backplates.png", width = 128, height = 128, hr_version = { filename = "__base__/graphics/entity/rail/hr-straight-rail-backplates.png", width = 256, height = 256 } },
+      metals = { filename = "__base__/graphics/entity/rail/straight-rail-metals.png", width = 128, height = 128, hr_version = { filename = "__base__/graphics/entity/rail/hr-straight-rail-metals.png", width = 256, height = 256 } }
+    },
+    straight_rail_vertical = {
+      stone_path_background = { filename = "__base__/graphics/entity/rail/straight-rail-stone-path-background.png", width = 128, height = 128, hr_version = { filename = "__base__/graphics/entity/rail/hr-straight-rail-stone-path-background.png", width = 256, height = 256 } },
+      stone_path = { filename = "__base__/graphics/entity/rail/straight-rail-stone-path.png", width = 128, height = 128, hr_version = { filename = "__base__/graphics/entity/rail/hr-straight-rail-stone-path.png", width = 256, height = 256 } },
+      ties = { filename = "__base__/graphics/entity/rail/straight-rail-ties.png", width = 128, height = 128, hr_version = { filename = "__base__/graphics/entity/rail/hr-straight-rail-ties.png", width = 256, height = 256 } },
+      backplates = { filename = "__base__/graphics/entity/rail/straight-rail-backplates.png", width = 128, height = 128, hr_version = { filename = "__base__/graphics/entity/rail/hr-straight-rail-backplates.png", width = 256, height = 256 } },
+      metals = { filename = "__base__/graphics/entity/rail/straight-rail-metals.png", width = 128, height = 128, hr_version = { filename = "__base__/graphics/entity/rail/hr-straight-rail-metals.png", width = 256, height = 256 } }
+    }
+  }
+end
 
 local function triple_rail_pictures(direction, layers)
   local out = {}
@@ -45,90 +64,89 @@ end
 local all_layers = {"stone_path_background", "stone_path", "ties", "backplates", "metals"}
 local rail_only_layers = {"backplates", "metals"}
 
-local wheels_layer = data.raw["cargo-wagon"]["cargo-wagon"].wheels
-local wagon_layer = data.raw["cargo-wagon"]["cargo-wagon"].pictures.layers[1]
+local cargo_proto = data.raw["cargo-wagon"]["cargo-wagon"]
+local wheels_layer = (cargo_proto and cargo_proto.wheels) or { filenames = {"__base__/graphics/entity/cargo-wagon/cargo-wagon-wheels.png"}, width = 1, height = 1, hr_version = { filenames = {"","",""}, width = 1, height = 1 } }
+local wagon_layer = (cargo_proto and cargo_proto.pictures and cargo_proto.pictures.layers) and cargo_proto.pictures.layers[1] or { filename = "__base__/graphics/entity/cargo-wagon/cargo-wagon.png", width = 1, height = 1, hr_version = { filenames = {"","",""}, width = 1, height = 1, shift={0,0} }, shift={0,0} }
+
 local cargo_wagon_layers = {
   horizontal = {
-    -- left wheel
     {
-      filename = wheels_layer.filenames[1],
-      width = wheels_layer.width,
-      height = wheels_layer.height,
-      y = wheels_layer.height * 8,
+      filename = wheels_layer.filenames[1] or "__base__/graphics/entity/cargo-wagon/cargo-wagon-wheels.png",
+      width = wheels_layer.width or 1,
+      height = wheels_layer.height or 1,
+      y = (wheels_layer.height or 1) * 8,
       frame_count = 1,
       shift = {-2, -0.25},
       hr_version = {
-        filename = wheels_layer.hr_version.filenames[3],
-        width = wheels_layer.hr_version.width,
-        height = wheels_layer.hr_version.height,
+        filename = (wheels_layer.hr_version and wheels_layer.hr_version.filenames) and wheels_layer.hr_version.filenames[3] or "",
+        width = wheels_layer.hr_version and wheels_layer.hr_version.width or 1,
+        height = wheels_layer.hr_version and wheels_layer.hr_version.height or 1,
         frame_count = 1,
         shift = {-2, -0.25},
         scale = 0.5,
       },
     },
-    -- right wheel
     {
-      filename = wheels_layer.filenames[2],
-      width = wheels_layer.width,
-      height = wheels_layer.height,
-      y = wheels_layer.height * 8,
+      filename = wheels_layer.filenames[2] or wheels_layer.filenames[1] or "__base__/graphics/entity/cargo-wagon/cargo-wagon-wheels.png",
+      width = wheels_layer.width or 1,
+      height = wheels_layer.height or 1,
+      y = (wheels_layer.height or 1) * 8,
       frame_count = 1,
       shift = {2, -0.25},
       hr_version = {
-        filename = wheels_layer.hr_version.filenames[7],
-        width = wheels_layer.hr_version.width,
-        height = wheels_layer.hr_version.height,
+        filename = (wheels_layer.hr_version and wheels_layer.hr_version.filenames) and wheels_layer.hr_version.filenames[7] or "",
+        width = wheels_layer.hr_version and wheels_layer.hr_version.width or 1,
+        height = wheels_layer.hr_version and wheels_layer.hr_version.height or 1,
         frame_count = 1,
         shift = {2, -0.25},
         scale = 0.5,
       },
     },
-    -- wagon body
     {
-      filename = wagon_layer.filenames[3],
-      width = wagon_layer.width,
-      height = wagon_layer.height,
+      filename = wagon_layer.filename or wagon_layer.filenames and wagon_layer.filenames[3] or "__base__/graphics/entity/cargo-wagon/cargo-wagon.png",
+      width = wagon_layer.width or 1,
+      height = wagon_layer.height or 1,
       frame_count = 1,
-      shift = wagon_layer.shift,
+      shift = wagon_layer.shift or {0,0},
       hr_version = {
-        filename = wagon_layer.hr_version.filenames[3],
-        height = wagon_layer.hr_version.height,
-        width = wagon_layer.hr_version.width,
+        filename = (wagon_layer.hr_version and wagon_layer.hr_version.filenames) and wagon_layer.hr_version.filenames[3] or "",
+        height = wagon_layer.hr_version and wagon_layer.hr_version.height or 1,
+        width = wagon_layer.hr_version and wagon_layer.hr_version.width or 1,
         frame_count = 1,
-        shift = wagon_layer.shift,
+        shift = wagon_layer.shift or {0,0},
         scale = 0.5,
       }
     },
   },
   vertical = {
     {
-      filename = wheels_layer.filenames[1],
-      width = wheels_layer.width,
-      height = wheels_layer.height,
+      filename = wheels_layer.filenames[1] or "__base__/graphics/entity/cargo-wagon/cargo-wagon-wheels.png",
+      width = wheels_layer.width or 1,
+      height = wheels_layer.height or 1,
       y = 0,
       frame_count = 1,
       shift = {0, 2.5},
       hr_version = {
-        filename = wheels_layer.hr_version.filenames[1],
-        width = wheels_layer.hr_version.width,
-        height = wheels_layer.hr_version.height,
+        filename = (wheels_layer.hr_version and wheels_layer.hr_version.filenames) and wheels_layer.hr_version.filenames[1] or "",
+        width = wheels_layer.hr_version and wheels_layer.hr_version.width or 1,
+        height = wheels_layer.hr_version and wheels_layer.hr_version.height or 1,
         frame_count = 1,
         shift = {0, 2.5},
         scale = 0.5,
       },
     },
     {
-      filename = wagon_layer.filenames[1],
-      width = wagon_layer.width,
-      height = wagon_layer.height,
+      filename = wagon_layer.filename or wagon_layer.filenames and wagon_layer.filenames[1] or "__base__/graphics/entity/cargo-wagon/cargo-wagon.png",
+      width = wagon_layer.width or 1,
+      height = wagon_layer.height or 1,
       frame_count = 1,
-      shift = {0, 0},
+      shift = wagon_layer.shift or {0, 0},
       hr_version = {
-        filename = wagon_layer.hr_version.filenames[1],
-        height = wagon_layer.hr_version.height,
-        width = wagon_layer.hr_version.width,
+        filename = (wagon_layer.hr_version and wagon_layer.hr_version.filenames) and wagon_layer.hr_version.filenames[1] or "",
+        height = wagon_layer.hr_version and wagon_layer.hr_version.height or 1,
+        width = wagon_layer.hr_version and wagon_layer.hr_version.width or 1,
         frame_count = 1,
-        shift = {0, 0},
+        shift = wagon_layer.shift or {0, 0},
         scale = 0.5,
       }
     }
@@ -156,7 +174,7 @@ local railloader_horizontal = {
     triple_rail_pictures("horizontal", all_layers),
     cargo_wagon_layers.horizontal,
     { M.railloader_structure_horizontal },
-  }
+  },
 }
 
 local railloader_vertical = {
@@ -164,7 +182,7 @@ local railloader_vertical = {
     triple_rail_pictures("vertical", all_layers),
     cargo_wagon_layers.vertical,
     { M.railloader_structure_vertical },
-  }
+  },
 }
 
 M.railloader_proxy_animations = {
@@ -183,10 +201,10 @@ M.railunloader_horizontal = {
         height = 256,
         frame_count = 1,
         scale = 0.5,
-      }
+      },
     },
     triple_rail_pictures("horizontal", rail_only_layers),
-  }
+  },
 }
 
 M.railunloader_vertical = {
@@ -198,24 +216,24 @@ M.railunloader_vertical = {
         height = 384,
         frame_count = 1,
         scale = 0.5,
-      }
+      },
     },
     triple_rail_pictures("vertical", rail_only_layers),
-  }
+  },
 }
 
 local railunloader_proxy_horizontal = {
   layers = flatten{
     M.railunloader_horizontal.layers,
     cargo_wagon_layers.horizontal,
-  }
+  },
 }
 
 local railunloader_proxy_vertical = {
   layers = flatten{
     M.railunloader_vertical.layers,
     cargo_wagon_layers.vertical,
-  }
+  },
 }
 
 M.railunloader_proxy_animations = {
