@@ -65,20 +65,39 @@ local all_layers = {"stone_path_background", "stone_path", "ties", "backplates",
 local rail_only_layers = {"backplates", "metals"}
 
 local cargo_proto = data.raw["cargo-wagon"]["cargo-wagon"]
-local wheels_layer = (cargo_proto and cargo_proto.wheels) or { filenames = {"__base__/graphics/entity/cargo-wagon/cargo-wagon-wheels.png"}, width = 1, height = 1, hr_version = { filenames = {"","",""}, width = 1, height = 1 } }
-local wagon_layer = (cargo_proto and cargo_proto.pictures and cargo_proto.pictures.layers) and cargo_proto.pictures.layers[1] or { filename = "__base__/graphics/entity/cargo-wagon/cargo-wagon.png", width = 1, height = 1, hr_version = { filenames = {"","",""}, width = 1, height = 1, shift={0,0} }, shift={0,0} }
+local wheels_layer = {}
+if cargo_proto and cargo_proto.wheels then
+  wheels_layer = cargo_proto.wheels
+end
+-- Ensure safe accessors
+local function get_wheel_filename(w, idx)
+  if not w then return "__base__/graphics/entity/cargo-wagon/cargo-wagon-wheels.png" end
+  if w.filename then return w.filename end
+  if w.filenames and w.filenames[idx] then return w.filenames[idx] end
+  if w.sheet and w.sheet.filename then return w.sheet.filename end
+  return "__base__/graphics/entity/cargo-wagon/cargo-wagon-wheels.png"
+end
+local function get_wheel_hr_filename(w, idx)
+  if not w then return "" end
+  if w.hr_version then
+    if w.hr_version.filename then return w.hr_version.filename end
+    if w.hr_version.filenames and w.hr_version.filenames[idx] then return w.hr_version.filenames[idx] end
+    if w.hr_version.sheet and w.hr_version.sheet.filename then return w.hr_version.sheet.filename end
+  end
+  return ""
+end
 
 local cargo_wagon_layers = {
   horizontal = {
     {
-      filename = wheels_layer.filenames[1] or "__base__/graphics/entity/cargo-wagon/cargo-wagon-wheels.png",
+      filename = get_wheel_filename(wheels_layer, 1) or "__base__/graphics/entity/cargo-wagon/cargo-wagon-wheels.png",
       width = wheels_layer.width or 1,
       height = wheels_layer.height or 1,
       y = (wheels_layer.height or 1) * 8,
       frame_count = 1,
       shift = {-2, -0.25},
       hr_version = {
-        filename = (wheels_layer.hr_version and wheels_layer.hr_version.filenames) and wheels_layer.hr_version.filenames[3] or "",
+        filename = (wheels_layer.hr_version and wheels_layer.hr_version.filenames) and get_wheel_hr_filename(wheels_layer, 3) or "",
         width = wheels_layer.hr_version and wheels_layer.hr_version.width or 1,
         height = wheels_layer.hr_version and wheels_layer.hr_version.height or 1,
         frame_count = 1,
@@ -87,14 +106,14 @@ local cargo_wagon_layers = {
       },
     },
     {
-      filename = wheels_layer.filenames[2] or wheels_layer.filenames[1] or "__base__/graphics/entity/cargo-wagon/cargo-wagon-wheels.png",
+      filename = get_wheel_filename(wheels_layer, 2) or wheels_layer.filenames[1] or "__base__/graphics/entity/cargo-wagon/cargo-wagon-wheels.png",
       width = wheels_layer.width or 1,
       height = wheels_layer.height or 1,
       y = (wheels_layer.height or 1) * 8,
       frame_count = 1,
       shift = {2, -0.25},
       hr_version = {
-        filename = (wheels_layer.hr_version and wheels_layer.hr_version.filenames) and wheels_layer.hr_version.filenames[7] or "",
+        filename = (wheels_layer.hr_version and wheels_layer.hr_version.filenames) and get_wheel_hr_filename(wheels_layer, 7) or "",
         width = wheels_layer.hr_version and wheels_layer.hr_version.width or 1,
         height = wheels_layer.hr_version and wheels_layer.hr_version.height or 1,
         frame_count = 1,
@@ -120,14 +139,14 @@ local cargo_wagon_layers = {
   },
   vertical = {
     {
-      filename = wheels_layer.filenames[1] or "__base__/graphics/entity/cargo-wagon/cargo-wagon-wheels.png",
+      filename = get_wheel_filename(wheels_layer, 1) or "__base__/graphics/entity/cargo-wagon/cargo-wagon-wheels.png",
       width = wheels_layer.width or 1,
       height = wheels_layer.height or 1,
       y = 0,
       frame_count = 1,
       shift = {0, 2.5},
       hr_version = {
-        filename = (wheels_layer.hr_version and wheels_layer.hr_version.filenames) and wheels_layer.hr_version.filenames[1] or "",
+        filename = (wheels_layer.hr_version and wheels_layer.hr_version.filenames) and get_wheel_hr_filename(wheels_layer, 1) or "",
         width = wheels_layer.hr_version and wheels_layer.hr_version.width or 1,
         height = wheels_layer.hr_version and wheels_layer.hr_version.height or 1,
         frame_count = 1,
